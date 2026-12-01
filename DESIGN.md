@@ -15,4 +15,6 @@ Each pallet occupies one location and has a unique active number and barcode. Ba
 
 The dashboard spans seven IST calendar days. Today reflects current stock. The prior six show end-of-day capacity, derived by reversing later load and unload events from current occupancy. The first seed inserts five synthetic loads and corresponding pallets in one transaction. Subsequent runs preserve warehouse changes. Shuttle values are read from a single stored record.
 
-The planned hosted demo uses the same SQLite design on persistent PythonAnywhere storage. Local acceptance uses a separate SQLite database and the evaluator's environment variables. The local suite does not measure simultaneous write contention or verify hosted uptime.
+The hosted demo uses the same SQLite design on persistent PythonAnywhere storage. Local acceptance uses a separate SQLite database and the evaluator's environment variables. The local suite does not measure simultaneous write contention or verify hosted uptime.
+
+The demo takes shuttle status and battery from seeded database values. Hardware integration, movement animation, and status editing are outside the demo scope.

@@ -16,7 +16,16 @@ Shuttle displays the current database record for all roles. The Dashboard shows 
 
 ## Local Playwright evaluation
 
-Use a dedicated SQLite database. Follow the API README to install Python dependencies, apply migrations, and run `python manage.py seed_demo` with the six `EVAL_*` variables set. Export those same local values in the terminal that runs Playwright. Tests create temporary accounts and deactivate them during cleanup. Stock test movements remain in history.
+Use a dedicated SQLite database. Install the API dependencies in a Python 3.13 virtualenv. Set `SQLITE_PATH` to the database file you want to use, then run these commands from the API repository. For virtualenv setup and other backend options, see the [API README](https://github.com/Mihir06121/warehouse-api#readme).
+
+```sh
+python -m pip install -r requirements.txt
+python manage.py migrate --noinput
+python manage.py seed_demo
+python manage.py runserver 127.0.0.1:8000 --noreload
+```
+
+Before seeding, export `EVAL_ADMIN_USERNAME`, `EVAL_ADMIN_PASSWORD`, `EVAL_AUDITOR_USERNAME`, `EVAL_AUDITOR_PASSWORD`, `EVAL_TECHNICIAN_USERNAME`, and `EVAL_TECHNICIAN_PASSWORD` with your own local values. Export the same values in the terminal that runs Playwright. Tests create temporary accounts and deactivate them during cleanup. Stock test movements remain in history.
 
 Start the API and UI in separate terminals. Set `CORS_ALLOWED_ORIGINS` on the API to the UI origin and `VITE_API_BASE_URL` on the UI to the API origin, especially when using custom ports. In the UI repository, run:
 
@@ -37,16 +46,20 @@ The suite covers sign-in and session revocation, technician stock operations, au
 
 ## Hosted demo
 
-Planned deployment is PythonAnywhere Free for the API and SQLite, plus Cloudflare Pages Free for the static React build. Final public repository and hosted URLs are pending. The hosted usernames are `demo_admin`, `demo_auditor`, and `demo_technician`.
+The demo uses PythonAnywhere Free for Django and persistent SQLite, and Cloudflare Workers Static Assets for React. The hosted usernames are `demo_admin`, `demo_auditor`, and `demo_technician`.
 
-From the UI repository, build using the verified API origin:
+- Source repositories: [UI](https://github.com/Mihir06121/warehouse-ui) and [API setup](https://github.com/Mihir06121/warehouse-api#readme).
+- Hosted endpoints: [UI](https://rough-sun-7519.mp06121.workers.dev/), [browser login](https://rough-sun-7519.mp06121.workers.dev/login), and [API health](https://mihirpanchal.pythonanywhere.com/health/).
+
+From the UI repository, build and deploy using the hosted API origin:
 
 ```sh
-env VITE_API_BASE_URL=https://your-account.pythonanywhere.com npm run build
+env VITE_API_BASE_URL=https://mihirpanchal.pythonanywhere.com npm run build
+npx wrangler deploy
 ```
 
-In Cloudflare Pages, use Direct Upload and upload the `dist` folder. After deployment, set the exact published Pages origin in the API's `CORS_ALLOWED_ORIGINS` and reload the PythonAnywhere app. Open the Pages URL with `/login` appended and verify all three roles. This UI uses the Pages SPA fallback for direct visits to routes such as `/login`.
+Wrangler deploys the static build with SPA routing so direct links such as `/login` work. Set the exact Worker origin in the API's `CORS_ALLOWED_ORIGINS` and reload PythonAnywhere after changing it. The free API has one worker and a provider expiry date. SQLite can return a retryable error on write contention.
 
-[Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) · [Cloudflare Pages routing](https://developers.cloudflare.com/pages/configuration/serving-pages/)
+[Cloudflare Workers SPA routing](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/)
 
 [Design](DESIGN.md) · [AI usage](AI_USAGE.md)
