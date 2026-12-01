@@ -1,9 +1,13 @@
 import { Alert, AppBar, Button, Container, LinearProgress, Stack, TextField, Toolbar, Typography } from '@mui/material'
 import axios from 'axios'
-import { useState, type FormEvent } from 'react'
+import { lazy, Suspense, useState, type FormEvent } from 'react'
 import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth'
 import Warehouse from './Warehouse'
+import Shuttle from './Shuttle'
+import Users from './Users'
+
+const Dashboard = lazy(() => import('./Dashboard'))
 
 function Login() {
   const { session, signIn } = useAuth()
@@ -82,15 +86,6 @@ function Layout() {
   )
 }
 
-function PendingPage({ title }: { title: string }) {
-  return (
-    <>
-      <Typography component="h1" variant="h4">{title}</Typography>
-      <Typography sx={{ mt: 1 }}>This page is still in development.</Typography>
-    </>
-  )
-}
-
 export default function App() {
   const { session, restoring, restoreError, retry } = useAuth()
   if (restoring) return <LinearProgress aria-label="Restoring session" />
@@ -110,12 +105,12 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<Layout />}>
         <Route index element={<Warehouse />} />
-        <Route path="shuttle" element={<PendingPage title="Shuttle" />} />
+        <Route path="shuttle" element={<Shuttle />} />
         <Route path="dashboard" element={
-          role === 'admin' || role === 'auditor' ? <PendingPage title="Dashboard" /> : <Navigate to="/" replace />
+          role === 'admin' || role === 'auditor' ? <Suspense fallback={<LinearProgress aria-label="Loading dashboard" />}><Dashboard /></Suspense> : <Navigate to="/" replace />
         } />
         <Route path="users" element={
-          role === 'admin' ? <PendingPage title="Users" /> : <Navigate to="/" replace />
+          role === 'admin' ? <Users /> : <Navigate to="/" replace />
         } />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
