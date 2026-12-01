@@ -34,3 +34,19 @@ On 1 December 2026, `npm test` ran twice with `API_BASE_URL=http://127.0.0.1:481
 An initial run failed to launch Chromium while its installer was still running. A subsequent run passed three tests and hit a Vite-served JavaScript syntax error in two. The two passing runs followed an explicit dependency prebundling change in `vite.config.ts`.
 
 The suite covers sign-in and session revocation, technician stock operations, auditor synchronization and write restrictions, admin account lifecycle, and mobile shuttle and dashboard reads. Hosted deployment and simultaneous write contention are outside this suite.
+
+## Hosted demo
+
+Planned deployment is PythonAnywhere Free for the API and SQLite, plus Cloudflare Pages Free for the static React build. Final public repository and hosted URLs are pending. The hosted usernames are `demo_admin`, `demo_auditor`, and `demo_technician`.
+
+From the UI repository, build using the verified API origin:
+
+```sh
+env VITE_API_BASE_URL=https://your-account.pythonanywhere.com npm run build
+```
+
+In Cloudflare Pages, use Direct Upload and upload the `dist` folder. After deployment, set the exact published Pages origin in the API's `CORS_ALLOWED_ORIGINS` and reload the PythonAnywhere app. Open the Pages URL with `/login` appended and verify all three roles. This UI uses the Pages SPA fallback for direct visits to routes such as `/login`.
+
+[Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) · [Cloudflare Pages routing](https://developers.cloudflare.com/pages/configuration/serving-pages/)
+
+[Design](DESIGN.md) · [AI usage](AI_USAGE.md)
